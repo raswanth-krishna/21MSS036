@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieDB - Test Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-lg">M</span>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-800">MovieDB</h1>
+                    </div>
+                    <nav>
+                        <span class="text-gray-600 font-medium">All Movies</span>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Discover Movies</h2>
+                <p class="text-gray-600">Explore our collection of amazing movies</p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading" class="flex justify-center items-center min-h-64">
+                <div class="flex flex-col items-center justify-center space-y-4">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                    <p class="text-gray-600 font-medium">Loading movies...</p>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error" class="text-center py-8 hidden">
+                <div class="text-red-600 text-lg font-medium mb-4">Error loading movies</div>
+                <button onclick="loadMovies()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    Try Again
+                </button>
+            </div>
+
+            <!-- Movies Grid -->
+            <div id="movies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 hidden">
+                <!-- Movies will be populated here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function loadMovies() {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const moviesGrid = document.getElementById('movies-grid');
+            
+            loading.classList.remove('hidden');
+            error.classList.add('hidden');
+            moviesGrid.classList.add('hidden');
+
+            try {
+                const response = await fetch('http://localhost:3001/api/movies');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch movies');
+                }
+                const data = await response.json();
+                displayMovies(data.data.slice(0, 20)); // Show first 20 movies
+            } catch (err) {
+                console.error('Error:', err);
+                loading.classList.add('hidden');
+                error.classList.remove('hidden');
+            }
+        }
+
+        function displayMovies(movies) {
+            const loading = document.getElementById('loading');
+            const moviesGrid = document.getElementById('movies-grid');
+            
+            loading.classList.add('hidden');
+            moviesGrid.classList.remove('hidden');
+
+            moviesGrid.innerHTML = movies.map(movie => `
+                <div class="group bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 cursor-pointer" onclick="showMovieDetail(${movie.id})">
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors line-clamp-2">
+                                ${movie.title}
+                            </h3>
+                            ${movie.tagline ? `
+                                <p class="text-sm text-gray-600 mt-1 line-clamp-2 italic">
+                                    "${movie.tagline}"
+                                </p>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-1">
+                                <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span class="text-sm font-medium text-gray-700">
+                                    ${movie.vote_average}/10
+                                </span>
+                            </div>
+                            
+                            <div class="text-xs text-gray-500">
+                                ${movie.release_date ? new Date(movie.release_date).getFullYear() : 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showMovieDetail(movieId) {
+            // This would normally navigate to a detail page
+            alert(`Movie ID: ${movieId}\n\nIn the full React application, this would navigate to the movie detail page showing all movie information including:\n- Complete overview\n- Release date (localized)\n- Runtime in hours and minutes\n- All other movie fields\n\nClick OK to continue browsing movies.`);
+        }
+
+        // Load movies when page loads
+        document.addEventListener('DOMContentLoaded', loadMovies);
+    </script>
+</body>
+</html>
